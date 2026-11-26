@@ -198,10 +198,12 @@ body.menu-abierto .nav-menu span:last-child{top:21px;transform:rotate(-45deg);}
    (--x: centro, fracción del ancho; --y: altura del pie y --h: alto, fracciones del alto), así se ve igual
    en cualquier pantalla y nadie tapa a nadie. Los Herrera van arriba al medio, como en el cartel oficial.
    Para probar cambios sin abrir la página: fuentes/portada.json y fuentes/maqueta-portada.py. */
-.cartel{position:relative;z-index:2;--alto:clamp(280px,50vh,580px);height:var(--alto);
+/* El alto nunca pasa de lo que permite el ancho de la pantalla: siempre se ven todos, de punta a punta. */
+.hero{--alto:min(clamp(280px,50vh,580px), calc((100vw - 24px) / 3.2));}
+.cartel{position:relative;z-index:2;height:var(--alto);
   margin-top:calc(-1 * clamp(34px,8.2vw,128px));--mx:0;--my:0;}
 .cartel-fila{position:absolute;left:50%;bottom:0;height:100%;width:calc(var(--alto) * 3.2);
-  transform:translateX(-50%);--pan:0px;}
+  transform:translateX(-50%);}
 .fig-wrap{position:absolute;left:calc(var(--x) * 100%);bottom:calc(var(--y,0) * 100%);height:calc(var(--h) * 100%);
   z-index:var(--z,1);}
 .fig{height:100%;width:auto;max-width:none;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55));
@@ -209,19 +211,20 @@ body.menu-abierto .nav-menu span:last-child{top:21px;transform:rotate(-45deg);}
   transition:transform .8s cubic-bezier(.2,.7,.2,1);will-change:transform;}
 .cartel::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:42%;z-index:6;pointer-events:none;
   background:linear-gradient(180deg,transparent,rgba(4,10,29,.75) 55%,var(--noche));}
-/* En pantallas angostas no entran todos: el cartel se pasea despacio de lado a lado. */
-@media (max-width:760px){
-  .cartel{--alto:clamp(220px,37vh,340px);}
-  .cartel-fila{animation:panear 28s ease-in-out infinite;}
+/* La fecha se monta sobre los pies de los artistas: siempre la misma parte, sea cual sea el tamaño. */
+.hero-pie{position:relative;z-index:7;text-align:center;margin-top:calc(var(--alto) * -.2);padding:0 16px 42px;}
+/* Celular y tablet parada: la fila a lo ancho quedaba chiquita (o no entraba). Va en dos alturas, como el
+   cartel de Instagram (VERTICAL en fuentes/armar-cartel-2027.py): Los Herrera arriba; atrás Carafea y Orellana
+   Lucca; adelante Garnica, Escobedo y Facelli, y Coplanacu en las dos puntas. Escenario de 1,5 veces su alto,
+   con los lugares en --xm, --ym, --hm y --zm de cada artista. */
+@media (max-width:900px), (max-aspect-ratio:4/5){
+  .hero{--alto:min(calc(100vw / 1.5), 58svh);}
+  .cartel{margin-top:calc(-1 * clamp(20px,5vw,60px));}
+  .cartel-fila{width:min(100%, calc(var(--alto) * 1.5));}
+  .fig-wrap{left:calc(var(--xm) * 100%);bottom:calc(var(--ym,0) * 100%);height:calc(var(--hm) * 100%);z-index:var(--zm,1);}
+  .cartel::after{height:26%;}
+  .hero-pie{margin-top:calc(var(--alto) * -.1);}
 }
-/* Empieza y termina en el centro, así lo primero que se ve es a Los Herrera. */
-@keyframes panear{
-  0%,16%,86%,100%{transform:translateX(-50%);}
-  36%{transform:translateX(calc(-50% + var(--pan)));}
-  66%{transform:translateX(calc(-50% - var(--pan)));}
-}
-
-.hero-pie{position:relative;z-index:7;text-align:center;margin-top:calc(-1 * clamp(70px,10vh,120px));padding:0 16px 42px;}
 .hero-fecha{font-family:var(--f-display);text-transform:uppercase;font-size:clamp(30px,5.2vw,64px);line-height:1;letter-spacing:.5px;
   color:var(--claro);text-shadow:0 4px 30px rgba(0,0,0,.6);}
 .hero-fecha em{font-style:normal;color:transparent;-webkit-text-stroke:1.5px var(--oro);}
@@ -625,7 +628,6 @@ footer{background:#02060f;padding:60px 0 calc(34px + env(safe-area-inset-bottom)
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;
     scroll-behavior:auto!important;}
-  .cartel-fila{animation:none!important;}
 }
 
 /* ── Impresión: solo las entradas. ── */
@@ -686,16 +688,17 @@ footer{background:#02060f;padding:60px 0 calc(34px + env(safe-area-inset-bottom)
 
   <div class="cartel" id="cartel">
     <div class="cartel-fila" id="cartel-fila">
-      <!-- Los mismos números que fuentes/portada.json. Coplanacu va en las dos puntas (Roberto Cantos y Julio Paz).
-           Vislumbre del Esteko no tiene recorte todavía: está en su tarjeta. -->
-      <div class="fig-wrap" data-prof="0.4" style="--x:.045;--h:.50;--z:1"><img class="fig" style="--d:.35" src="img/artistas/coplanacu-izq-tono.webp" width="331" height="450" alt="Roberto Cantos, del Dúo Coplanacu"></div>
-      <div class="fig-wrap" data-prof="0.7" style="--x:.205;--h:.72;--z:2"><img class="fig" style="--d:.6" src="img/artistas/carafea-tono.webp" width="1205" height="1000" alt="Carafea"></div>
-      <div class="fig-wrap" data-prof="0.9" style="--x:.375;--h:.52;--z:3"><img class="fig" style="--d:.8" src="img/artistas/garnica-tono.webp" width="640" height="800" alt="Néstor Garnica"></div>
-      <div class="fig-wrap" data-prof="1.3" style="--x:.5;--y:.5;--h:.44;--z:5"><img class="fig" style="--d:1.2" src="img/artistas/herrera-tono.webp" width="1400" height="594" alt="Los Herrera" fetchpriority="high"></div>
-      <div class="fig-wrap" data-prof="1" style="--x:.5;--h:.50;--z:4"><img class="fig" style="--d:.9" src="img/artistas/escobedo-tono.webp" width="529" height="771" alt="Franco Escobedo"></div>
-      <div class="fig-wrap" data-prof="0.9" style="--x:.63;--h:.54;--z:3"><img class="fig" style="--d:.8" src="img/artistas/facelli-tono.webp" width="503" height="862" alt="Valeria Facelli"></div>
-      <div class="fig-wrap" data-prof="0.7" style="--x:.81;--h:.68;--z:2"><img class="fig" style="--d:.6" src="img/artistas/orellana-tono.webp" width="1203" height="1000" alt="Orellana Lucca"></div>
-      <div class="fig-wrap" data-prof="0.4" style="--x:.955;--h:.50;--z:1"><img class="fig" style="--d:.35" src="img/artistas/coplanacu-der-tono.webp" width="574" height="467" alt="Julio Paz, del Dúo Coplanacu"></div>
+      <!-- Computadora: los mismos números que fuentes/portada.json. Celular (--xm, --ym, --hm, --zm): los del cartel
+           de Instagram (VERTICAL en fuentes/armar-cartel-2027.py). Coplanacu va en las dos puntas (Roberto Cantos
+           y Julio Paz). Vislumbre del Esteko no tiene recorte todavía: está en su tarjeta. -->
+      <div class="fig-wrap" data-prof="0.4" style="--x:.045;--h:.50;--z:1;--xm:.1;--hm:.36;--zm:4"><img class="fig" style="--d:.35" src="img/artistas/coplanacu-izq-tono.webp" width="331" height="450" alt="Roberto Cantos, del Dúo Coplanacu"></div>
+      <div class="fig-wrap" data-prof="0.7" style="--x:.205;--h:.72;--z:2;--xm:.23;--ym:.16;--hm:.44;--zm:2"><img class="fig" style="--d:.6" src="img/artistas/carafea-tono.webp" width="1205" height="1000" alt="Carafea"></div>
+      <div class="fig-wrap" data-prof="0.9" style="--x:.375;--h:.52;--z:3;--xm:.29;--hm:.42;--zm:3"><img class="fig" style="--d:.8" src="img/artistas/garnica-tono.webp" width="640" height="800" alt="Néstor Garnica"></div>
+      <div class="fig-wrap" data-prof="1.3" style="--x:.5;--y:.5;--h:.44;--z:5;--xm:.5;--ym:.58;--hm:.34;--zm:5"><img class="fig" style="--d:1.2" src="img/artistas/herrera-tono.webp" width="1400" height="594" alt="Los Herrera" fetchpriority="high"></div>
+      <div class="fig-wrap" data-prof="1" style="--x:.5;--h:.50;--z:4;--xm:.5;--hm:.5;--zm:4"><img class="fig" style="--d:.9" src="img/artistas/escobedo-tono.webp" width="529" height="771" alt="Franco Escobedo"></div>
+      <div class="fig-wrap" data-prof="0.9" style="--x:.63;--h:.54;--z:3;--xm:.71;--hm:.46;--zm:3"><img class="fig" style="--d:.8" src="img/artistas/facelli-tono.webp" width="503" height="862" alt="Valeria Facelli"></div>
+      <div class="fig-wrap" data-prof="0.7" style="--x:.81;--h:.68;--z:2;--xm:.77;--ym:.16;--hm:.44;--zm:2"><img class="fig" style="--d:.6" src="img/artistas/orellana-tono.webp" width="1203" height="1000" alt="Orellana Lucca"></div>
+      <div class="fig-wrap" data-prof="0.4" style="--x:.955;--h:.50;--z:1;--xm:.9;--hm:.36;--zm:4"><img class="fig" style="--d:.35" src="img/artistas/coplanacu-der-tono.webp" width="574" height="467" alt="Julio Paz, del Dúo Coplanacu"></div>
     </div>
   </div>
 
@@ -1175,16 +1178,8 @@ $$('#nav-links a').forEach(a => a.addEventListener('click', () => {
   $('#barra-desde').textContent = pesos(desde);
 })();
 
-/* ── Cartel de la portada: el ancho que sobra define cuánto se pasea en el celular ── */
+/* ── Cartel de la portada ── */
 (() => {
-  const fila = $('#cartel-fila');
-  const medir = () => {
-    const sobra = Math.max(0, fila.scrollWidth - innerWidth);
-    fila.style.setProperty('--pan', (sobra / 2 + 10) + 'px');
-  };
-  addEventListener('resize', medir);
-  $$('img', fila).forEach(i => i.complete ? medir() : i.addEventListener('load', medir));
-  medir();
   // Profundidad con el mouse: cada artista se mueve según qué tan "adelante" está.
   if (punteroFino && !reducir) {
     const cartel = $('#cartel');
